@@ -401,7 +401,7 @@ elif st.session_state.page == "Production":
             "Accepted Pieces",
             f"{accepted:,}"
         )
-                daily_data = df.groupby(
+        daily_data = df.groupby(
             "date",
             as_index=False
         ).agg(
