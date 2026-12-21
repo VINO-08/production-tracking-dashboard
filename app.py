@@ -314,5 +314,55 @@ if not maintenance_df.empty:
 
 else:
     st.info("No maintenance records available yet.")
+    # Rejection Prediction using Machine Learning
+st.divider()
+st.subheader("Rejection Prediction (Decision Tree)")
+
+if not df.empty:
+
+    model, columns = train_model(df)
+
+    if model is not None:
+
+        st.write("Enter production details to predict rejection risk.")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            prediction_machine = st.selectbox(
+                "Select Machine for Prediction",
+                ["CNC-1", "CNC-2", "CNC-3"],
+                key="prediction_machine"
+            )
+
+        with col2:
+            prediction_production = st.number_input(
+                "Expected Production",
+                min_value=1,
+                step=1,
+                key="prediction_production"
+            )
+
+        if st.button("Predict Rejection Risk"):
+
+            result = predict_risk(
+                model,
+                columns,
+                prediction_machine,
+                int(prediction_production)
+            )
+
+            if result == "High Risk":
+                st.error("Prediction: High Risk")
+            else:
+                st.success("Prediction: Low Risk")
+
+    else:
+        st.info(
+            "Add production records containing both high and low rejection rates to train the model."
+        )
+
+else:
+    st.info("Add production records before using rejection prediction.")
 st.caption("Production Tracking System | Task 1")
 
