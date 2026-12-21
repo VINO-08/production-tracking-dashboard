@@ -46,7 +46,7 @@ div.stButton > button {
     font-weight: bold;
 }
 </style>
-""")
+""", unsafe_allow_html=True)
 
 nav1, nav2, nav3, nav4, nav5 = st.columns(5)
 
