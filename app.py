@@ -38,7 +38,6 @@ if "page" not in st.session_state:
     st.session_state.page = "Home"
 
 
-
 # CUSTOM CSS
 st.markdown("""
 <style>
@@ -49,19 +48,17 @@ st.markdown("""
     color: #FFFFFF;
 }
 
-/* Page Headings */
-h1, h2, h3, h4 {
+/* Main headings and normal page text */
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 {
     color: #FFFFFF !important;
 }
 
-/* General Text */
 .stApp p,
-.stApp label,
-.stApp span {
+.stApp label {
     color: #FFFFFF;
 }
 
-/* Navigation Buttons */
+/* Top navigation buttons */
 div.stButton > button {
     width: 100%;
     min-height: 45px;
@@ -71,62 +68,60 @@ div.stButton > button {
     white-space: nowrap;
 }
 
-/* Active Navigation Button */
 div.stButton > button[kind="primary"] {
     background-color: #A7F3D0 !important;
     color: #123B2A !important;
     border: 2px solid #A7F3D0 !important;
 }
 
-/* Inactive Navigation Button */
 div.stButton > button[kind="secondary"] {
     background-color: #FFFFFF !important;
     color: #123B2A !important;
     border: 1px solid #86C7A5 !important;
 }
 
-/* Button Text */
 div.stButton > button p,
 div.stButton > button span {
     color: inherit !important;
 }
 
-/* Metric Cards */
+/* Metric cards: Home and Production summaries */
 div[data-testid="stMetric"] {
-    background-color: #FFFFFF;
+    background-color: #FFFFFF !important;
     padding: 15px;
     border-radius: 10px;
     border: 1px solid #86C7A5;
 }
 
 div[data-testid="stMetric"] label,
+div[data-testid="stMetric"] [data-testid="stMetricLabel"],
 div[data-testid="stMetric"] [data-testid="stMetricValue"],
-div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
+div[data-testid="stMetric"] [data-testid="stMetricDelta"],
+div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
     color: #123B2A !important;
 }
 
-/* Form Containers */
+/* White form containers */
 div[data-testid="stForm"] {
-    background-color: #FFFFFF;
+    background-color: #FFFFFF !important;
     padding: 20px;
     border-radius: 10px;
+    border: 1px solid #86C7A5;
 }
 
-/* Form Text */
 div[data-testid="stForm"] label,
 div[data-testid="stForm"] p,
 div[data-testid="stForm"] span {
     color: #123B2A !important;
 }
 
-/* Input Fields */
 div[data-testid="stForm"] input,
 div[data-testid="stForm"] textarea {
     color: #123B2A !important;
     background-color: #FFFFFF !important;
 }
 
-/* Form Buttons */
+/* Form submit buttons */
 div[data-testid="stForm"] button {
     background-color: #16804A !important;
     color: #FFFFFF !important;
@@ -134,7 +129,26 @@ div[data-testid="stForm"] button {
     border-radius: 8px;
 }
 
-/* Data Tables */
+div[data-testid="stForm"] button p,
+div[data-testid="stForm"] button span {
+    color: #FFFFFF !important;
+}
+
+/* Service reminders and System Modules */
+div[data-testid="stAlert"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #86C7A5 !important;
+    border-radius: 10px !important;
+}
+
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] div,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] * {
+    color: #123B2A !important;
+}
+
+/* Data tables */
 div[data-testid="stDataFrame"] {
     background-color: #FFFFFF;
     border-radius: 10px;
@@ -145,9 +159,13 @@ hr {
     border-color: #86C7A5;
 }
 
+/* Footer */
+.stCaption {
+    color: #D7F5E5 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
-
 
 
 # NAVIGATION OPTIONS
@@ -383,8 +401,7 @@ elif st.session_state.page == "Production":
             "Accepted Pieces",
             f"{accepted:,}"
         )
-
-        daily_data = df.groupby(
+                daily_data = df.groupby(
             "date",
             as_index=False
         ).agg(
@@ -662,9 +679,7 @@ elif st.session_state.page == "Maintenance":
         st.info(
             "No maintenance records available yet."
         )
-
-
-# MACHINE LEARNING PAGE
+        # MACHINE LEARNING PAGE
 elif st.session_state.page == "ML Prediction":
 
     st.title("🤖 Rejection Prediction")
