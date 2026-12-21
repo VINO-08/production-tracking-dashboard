@@ -30,6 +30,16 @@ def create_table():
             rejected_count INTEGER NOT NULL
         )
     """)
+# Create machine maintenance table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS maintenance (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            machine TEXT NOT NULL,
+            last_service_date TEXT NOT NULL,
+            next_service_date TEXT NOT NULL,
+            breakdown_details TEXT
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -92,6 +102,34 @@ def get_quality_rejections():
 
     df = pd.read_sql_query(
         "SELECT * FROM quality_rejections ORDER BY date",
+        conn
+    )
+
+    conn.close()
+    return df
+# Insert machine maintenance details
+def insert_maintenance(machine, last_service_date, next_service_date, breakdown_details):
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO maintenance
+        (machine, last_service_date, next_service_date, breakdown_details)
+        VALUES (?, ?, ?, ?)
+    """, (machine, last_service_date, next_service_date, breakdown_details))
+
+    conn.commit()
+    conn.close()
+
+
+# Retrieve maintenance records
+def get_maintenance():
+
+    conn = connect_db()
+
+    df = pd.read_sql_query(
+        "SELECT * FROM maintenance ORDER BY next_service_date",
         conn
     )
 
