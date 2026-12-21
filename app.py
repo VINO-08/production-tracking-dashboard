@@ -85,7 +85,7 @@ div.stButton > button span {
     color: inherit !important;
 }
 
-/* Metric cards: Home and Production summaries */
+/* Metric cards */
 div[data-testid="stMetric"] {
     background-color: #FFFFFF !important;
     padding: 15px;
@@ -93,14 +93,12 @@ div[data-testid="stMetric"] {
     border: 1px solid #86C7A5;
 }
 
-div[data-testid="stMetric"] label,
-div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-div[data-testid="stMetric"] [data-testid="stMetricValue"],
-div[data-testid="stMetric"] [data-testid="stMetricDelta"],
-div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
+div[data-testid="stMetric"] * {
     color: #123B2A !important;
+    -webkit-text-fill-color: #123B2A !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
-
 /* White form containers */
 div[data-testid="stForm"] {
     background-color: #FFFFFF !important;
@@ -673,13 +671,14 @@ elif st.session_state.page == "Maintenance":
                 st.success(
                     f'{row["machine"]}: Next service on {service_date}'
                 )
-
     else:
 
         st.info(
             "No maintenance records available yet."
         )
-        # MACHINE LEARNING PAGE
+
+
+# MACHINE LEARNING PAGE
 elif st.session_state.page == "ML Prediction":
 
     st.title("🤖 Rejection Prediction")
