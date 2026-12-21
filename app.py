@@ -11,6 +11,7 @@ from database import (
     insert_maintenance,
     get_maintenance
 )
+from prediction import train_model, predict_risk
 
 # Page configuration
 st.set_page_config(
