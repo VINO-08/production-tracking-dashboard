@@ -7,7 +7,9 @@ from database import (
     insert_production,
     get_production,
     insert_quality_rejection,
-    get_quality_rejections
+    get_quality_rejections,
+    insert_maintenance,
+    get_maintenance
 )
 
 # Page configuration
@@ -225,5 +227,91 @@ if not quality_df.empty:
 
 else:
     st.info("No quality rejection records available yet.")
+    # Machine Maintenance Tracker
+st.divider()
+st.subheader("Machine Maintenance Tracker")
+
+with st.form("maintenance_form"):
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        maintenance_machine = st.selectbox(
+            "Select Machine",
+            ["CNC-1", "CNC-2", "CNC-3"],
+            key="maintenance_machine"
+        )
+
+        last_service = st.date_input(
+            "Last Service Date",
+            key="last_service"
+        )
+
+    with col2:
+        next_service = st.date_input(
+            "Next Service Date",
+            key="next_service"
+        )
+
+        breakdown = st.text_input("Breakdown Details (if any)")
+
+    save_maintenance = st.form_submit_button("Save Maintenance Details")
+
+    if save_maintenance:
+
+        if next_service < last_service:
+            st.error("Next service date cannot be before last service date.")
+
+        else:
+            insert_maintenance(
+                maintenance_machine,
+                str(last_service),
+                str(next_service),
+                breakdown
+            )
+
+            st.success("Maintenance details saved!")
+            st.rerun()
+            # Retrieve maintenance records
+maintenance_df = get_maintenance()
+
+if not maintenance_df.empty:
+
+    st.divider()
+    st.subheader("Maintenance Records")
+
+    st.dataframe(
+        maintenance_df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.subheader("Service Reminders")
+
+    today = pd.Timestamp.today().date()
+
+    for _, row in maintenance_df.iterrows():
+
+        service_date = pd.to_datetime(
+            row["next_service_date"]
+        ).date()
+
+        if service_date < today:
+            st.error(
+                f'{row["machine"]}: Service is overdue!'
+            )
+
+        elif service_date == today:
+            st.warning(
+                f'{row["machine"]}: Service is due today!'
+            )
+
+        else:
+            st.success(
+                f'{row["machine"]}: Next service on {service_date}'
+            )
+
+else:
+    st.info("No maintenance records available yet.")
 st.caption("Production Tracking System | Task 1")
 
