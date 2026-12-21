@@ -2,7 +2,13 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from database import create_table, insert_production, get_production
+from database import (
+    create_table,
+    insert_production,
+    get_production,
+    insert_quality_rejection,
+    get_quality_rejections
+)
 
 # Page configuration
 st.set_page_config(
@@ -144,6 +150,80 @@ else:
     st.info("No production records available. Enter your first production record above.")
 
 st.divider()
+# Quality Analyser
+st.subheader("Quality Analyser")
 
+with st.form("quality_form"):
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        quality_date = st.date_input("Rejection Date", key="quality_date")
+
+        quality_machine = st.selectbox(
+            "Select Machine",
+            ["CNC-1", "CNC-2", "CNC-3"],
+            key="quality_machine"
+        )
+
+    with col2:
+        rejection_reason = st.selectbox(
+            "Rejection Reason",
+            ["Wrong Size", "Surface Defect", "Weld Crack"]
+        )
+
+        rejected_count = st.number_input(
+            "Rejected Pieces",
+            min_value=1,
+            step=1
+        )
+
+    save_quality = st.form_submit_button("Save Quality Details")
+
+    if save_quality:
+        insert_quality_rejection(
+            str(quality_date),
+            quality_machine,
+            rejection_reason,
+            int(rejected_count)
+        )
+
+        st.success("Quality details saved successfully!")
+        st.rerun()
+        # Retrieve quality rejection data
+quality_df = get_quality_rejections()
+
+if not quality_df.empty:
+
+    st.divider()
+    st.subheader("Rejection Analysis")
+
+    reason_data = quality_df.groupby(
+        "reason", as_index=False
+    )["rejected_count"].sum()
+
+    fig3 = px.bar(
+        reason_data,
+        x="reason",
+        y="rejected_count",
+        title="Rejections by Reason",
+        labels={
+            "reason": "Rejection Reason",
+            "rejected_count": "Rejected Pieces"
+        }
+    )
+
+    st.plotly_chart(fig3, use_container_width=True)
+
+    st.subheader("Quality Rejection Records")
+
+    st.dataframe(
+        quality_df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+else:
+    st.info("No quality rejection records available yet.")
 st.caption("Production Tracking System | Task 1")
 
