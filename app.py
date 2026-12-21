@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -99,6 +100,7 @@ div[data-testid="stMetric"] * {
     opacity: 1 !important;
     visibility: visible !important;
 }
+
 /* White form containers */
 div[data-testid="stForm"] {
     background-color: #FFFFFF !important;
@@ -399,6 +401,7 @@ elif st.session_state.page == "Production":
             "Accepted Pieces",
             f"{accepted:,}"
         )
+
         daily_data = df.groupby(
             "date",
             as_index=False
@@ -526,6 +529,44 @@ elif st.session_state.page == "Quality":
 
     if not quality_df.empty:
 
+        # TOP REJECTION PROBLEMS REPORT
+        st.subheader("🏆 Top Rejection Problems Report")
+
+        reason_summary = quality_df.groupby(
+            "reason",
+            as_index=False
+        )["rejected_count"].sum()
+
+        reason_summary = reason_summary.sort_values(
+            by="rejected_count",
+            ascending=False
+        )
+
+        top_reason = reason_summary.iloc[0]
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Most Common Rejection",
+            top_reason["reason"]
+        )
+
+        col2.metric(
+            "Pieces Rejected",
+            int(top_reason["rejected_count"])
+        )
+
+        st.subheader("Rejection Ranking")
+
+        st.dataframe(
+            reason_summary,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.divider()
+
+        # REJECTION ANALYSIS
         st.subheader("Rejection Analysis")
 
         reason_data = quality_df.groupby(
@@ -671,6 +712,7 @@ elif st.session_state.page == "Maintenance":
                 st.success(
                     f'{row["machine"]}: Next service on {service_date}'
                 )
+
     else:
 
         st.info(
