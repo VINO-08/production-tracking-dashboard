@@ -401,6 +401,61 @@ elif st.session_state.page == "Production":
             "Accepted Pieces",
             f"{accepted:,}"
         )
+                st.divider()
+
+        st.subheader("📊 Production Performance Insights")
+
+        machine_performance = df.groupby(
+            "machine",
+            as_index=False
+        ).agg(
+            Production=("total_produced", "sum"),
+            Rejections=("rejected", "sum")
+        )
+
+        machine_performance["Efficiency"] = (
+            (machine_performance["Production"] -
+             machine_performance["Rejections"])
+            / machine_performance["Production"] * 100
+        )
+
+        highest_production = machine_performance.loc[
+            machine_performance["Production"].idxmax()
+        ]
+
+        highest_rejection = machine_performance.loc[
+            machine_performance["Rejections"].idxmax()
+        ]
+
+        overall_efficiency = (
+            accepted / total_production * 100
+            if total_production > 0 else 0
+        )
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Highest Production",
+            highest_production["machine"]
+        )
+
+        col2.metric(
+            "Most Rejections",
+            highest_rejection["machine"]
+        )
+
+        col3.metric(
+            "Overall Efficiency",
+            f"{overall_efficiency:.2f}%"
+        )
+
+        st.subheader("Machine-wise Performance")
+
+        st.dataframe(
+            machine_performance,
+            use_container_width=True,
+            hide_index=True
+        )
 
         daily_data = df.groupby(
             "date",
