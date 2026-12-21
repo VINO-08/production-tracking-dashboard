@@ -38,7 +38,7 @@ if "page" not in st.session_state:
     st.session_state.page = "Home"
 
 
-```python
+
 # CUSTOM CSS
 st.markdown("""
 <style>
@@ -147,7 +147,7 @@ hr {
 
 </style>
 """, unsafe_allow_html=True)
-```
+
 
 
 # NAVIGATION OPTIONS
