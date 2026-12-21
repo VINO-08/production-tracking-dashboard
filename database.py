@@ -21,7 +21,15 @@ def create_table():
             rejected INTEGER NOT NULL
         )
     """)
-
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS quality_rejections (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL,
+            machine TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            rejected_count INTEGER NOT NULL
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -54,6 +62,36 @@ def get_production():
 
     df = pd.read_sql_query(
         "SELECT * FROM production ORDER BY date",
+        conn
+    )
+
+    conn.close()
+    return df
+# Insert quality rejection details
+def insert_quality_rejection(date, machine, reason, rejected_count):
+
+    if rejected_count <= 0:
+        raise ValueError("Rejected count must be greater than zero.")
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO quality_rejections
+        (date, machine, reason, rejected_count)
+        VALUES (?, ?, ?, ?)
+    """, (date, machine, reason, rejected_count))
+
+    conn.commit()
+    conn.close()
+
+
+# Retrieve quality rejection records
+def get_quality_rejections():
+    conn = connect_db()
+
+    df = pd.read_sql_query(
+        "SELECT * FROM quality_rejections ORDER BY date",
         conn
     )
 
