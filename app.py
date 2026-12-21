@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -136,12 +137,10 @@ if st.session_state.page == "Home":
 
     with col1:
         st.info("🏭 Production Tracking\n\nMonitor daily production.")
-
         st.info("🔍 Quality Analysis\n\nAnalyse rejection reasons.")
 
     with col2:
         st.info("🔧 Maintenance Tracker\n\nMonitor machine servicing.")
-
         st.info("🤖 ML Prediction\n\nPredict production rejection risk.")
 
 
@@ -211,4 +210,308 @@ elif st.session_state.page == "Production":
         total_rejection = df["rejected"].sum()
         accepted = total_production - total_rejection
 
-     col1, col2, col3 = st.columns(3)
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric("Total Production", f"{total_production:,}")
+        col2.metric("Total Rejections", f"{total_rejection:,}")
+        col3.metric("Accepted Pieces", f"{accepted:,}")
+
+        daily_data = df.groupby("date", as_index=False).agg(
+            Production=("total_produced", "sum"),
+            Rejections=("rejected", "sum")
+        )
+
+        fig1 = px.line(
+            daily_data,
+            x="date",
+            y="Production",
+            markers=True,
+            title="Daily Production Trend"
+        )
+
+        st.plotly_chart(fig1, use_container_width=True)
+
+        machine_data = df.groupby("machine", as_index=False).agg(
+            Production=("total_produced", "sum"),
+            Rejections=("rejected", "sum")
+        )
+
+        fig2 = px.bar(
+            machine_data,
+            x="machine",
+            y=["Production", "Rejections"],
+            barmode="group",
+            title="Machine-wise Production"
+        )
+
+        st.plotly_chart(fig2, use_container_width=True)
+
+        st.subheader("Production Records")
+
+        st.dataframe(
+            df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.info("No production records available yet.")
+
+
+# QUALITY PAGE
+elif st.session_state.page == "Quality":
+
+    st.title("🔍 Quality Analyser")
+    st.markdown("Monitor and analyse production rejections.")
+
+    st.divider()
+
+    st.subheader("Enter Quality Details")
+
+    with st.form("quality_form"):
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            quality_date = st.date_input(
+                "Rejection Date",
+                key="quality_date"
+            )
+
+            quality_machine = st.selectbox(
+                "Select Machine",
+                ["CNC-1", "CNC-2", "CNC-3"],
+                key="quality_machine"
+            )
+
+        with col2:
+            rejection_reason = st.selectbox(
+                "Rejection Reason",
+                ["Wrong Size", "Surface Defect", "Weld Crack"]
+            )
+
+            rejected_count = st.number_input(
+                "Rejected Pieces",
+                min_value=1,
+                step=1
+            )
+
+        save_quality = st.form_submit_button("Save Quality Details")
+
+        if save_quality:
+
+            insert_quality_rejection(
+                str(quality_date),
+                quality_machine,
+                rejection_reason,
+                int(rejected_count)
+            )
+
+            st.success("Quality details saved!")
+            st.rerun()
+
+    st.divider()
+
+    if not quality_df.empty:
+
+        st.subheader("Rejection Analysis")
+
+        reason_data = quality_df.groupby(
+            "reason", as_index=False
+        )["rejected_count"].sum()
+
+        fig3 = px.bar(
+            reason_data,
+            x="reason",
+            y="rejected_count",
+            title="Rejections by Reason",
+            labels={
+                "reason": "Rejection Reason",
+                "rejected_count": "Rejected Pieces"
+            }
+        )
+
+        st.plotly_chart(fig3, use_container_width=True)
+
+        st.subheader("Quality Rejection Records")
+
+        st.dataframe(
+            quality_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.info("No quality rejection records available yet.")
+
+
+# MAINTENANCE PAGE
+elif st.session_state.page == "Maintenance":
+
+    st.title("🔧 Machine Maintenance Tracker")
+    st.markdown("Monitor machine servicing and maintenance schedules.")
+
+    st.divider()
+
+    st.subheader("Enter Maintenance Details")
+
+    with st.form("maintenance_form"):
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            maintenance_machine = st.selectbox(
+                "Select Machine",
+                ["CNC-1", "CNC-2", "CNC-3"],
+                key="maintenance_machine"
+            )
+
+            last_service = st.date_input(
+                "Last Service Date",
+                key="last_service"
+            )
+
+        with col2:
+            next_service = st.date_input(
+                "Next Service Date",
+                key="next_service"
+            )
+
+            breakdown = st.text_input(
+                "Breakdown Details (if any)"
+            )
+
+        save_maintenance = st.form_submit_button(
+            "Save Maintenance Details"
+        )
+
+        if save_maintenance:
+
+            if next_service < last_service:
+                st.error(
+                    "Next service date cannot be before last service date."
+                )
+
+            else:
+                insert_maintenance(
+                    maintenance_machine,
+                    str(last_service),
+                    str(next_service),
+                    breakdown
+                )
+
+                st.success("Maintenance details saved!")
+                st.rerun()
+
+    st.divider()
+
+    if not maintenance_df.empty:
+
+        st.subheader("Maintenance Records")
+
+        st.dataframe(
+            maintenance_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.subheader("Service Reminders")
+
+        today = pd.Timestamp.today().date()
+
+        for _, row in maintenance_df.iterrows():
+
+            service_date = pd.to_datetime(
+                row["next_service_date"]
+            ).date()
+
+            if service_date < today:
+
+                st.error(
+                    f'{row["machine"]}: Service is overdue!'
+                )
+
+            elif service_date == today:
+
+                st.warning(
+                    f'{row["machine"]}: Service is due today!'
+                )
+
+            else:
+
+                st.success(
+                    f'{row["machine"]}: Next service on {service_date}'
+                )
+
+    else:
+        st.info("No maintenance records available yet.")
+
+
+# MACHINE LEARNING PAGE
+elif st.session_state.page == "ML Prediction":
+
+    st.title("🤖 Rejection Prediction")
+    st.markdown("Predict production rejection risk using a Decision Tree.")
+
+    st.divider()
+
+    if not df.empty:
+
+        model, columns = train_model(df)
+
+        if model is not None:
+
+            st.subheader("Predict Rejection Risk")
+
+            st.write(
+                "Enter production details to predict rejection risk."
+            )
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                prediction_machine = st.selectbox(
+                    "Select Machine",
+                    ["CNC-1", "CNC-2", "CNC-3"],
+                    key="prediction_machine"
+                )
+
+            with col2:
+                prediction_production = st.number_input(
+                    "Expected Production",
+                    min_value=1,
+                    step=1,
+                    key="prediction_production"
+                )
+
+            if st.button("Predict Rejection Risk"):
+
+                result = predict_risk(
+                    model,
+                    columns,
+                    prediction_machine,
+                    int(prediction_production)
+                )
+
+                if result == "High Risk":
+                    st.error("Prediction: High Risk")
+
+                else:
+                    st.success("Prediction: Low Risk")
+
+        else:
+            st.info(
+                "Add production records containing both high and low rejection rates to train the model."
+            )
+
+    else:
+        st.info(
+            "Add production records before using rejection prediction."
+        )
+
+
+# Footer
+st.divider()
+st.caption(
+    "Production Management System | Production | Quality | Maintenance | ML"
+)
