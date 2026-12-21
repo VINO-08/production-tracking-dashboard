@@ -401,7 +401,7 @@ elif st.session_state.page == "Production":
             "Accepted Pieces",
             f"{accepted:,}"
         )
-                st.divider()
+        st.divider()
 
         st.subheader("📊 Production Performance Insights")
 
