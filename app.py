@@ -211,4 +211,4 @@ elif st.session_state.page == "Production":
         total_rejection = df["rejected"].sum()
         accepted = total_production - total_rejection
 
-        col1, col2, col3 = st
+     col1, col2, col3 = st.columns(3)
