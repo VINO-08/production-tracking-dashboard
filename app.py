@@ -38,6 +38,7 @@ if "page" not in st.session_state:
     st.session_state.page = "Home"
 
 
+```python
 # CUSTOM CSS
 st.markdown("""
 <style>
@@ -45,54 +46,63 @@ st.markdown("""
 /* Main Page Background */
 .stApp {
     background-color: #123B2A;
-    color: white;
+    color: #FFFFFF;
 }
 
 /* Page Headings */
-h1, h2, h3 {
-    color: white !important;
+h1, h2, h3, h4 {
+    color: #FFFFFF !important;
 }
 
 /* General Text */
 .stApp p,
-.stApp label {
-    color: white;
+.stApp label,
+.stApp span {
+    color: #FFFFFF;
 }
 
 /* Navigation Buttons */
 div.stButton > button {
     width: 100%;
-    height: 45px;
+    min-height: 45px;
     border-radius: 8px;
     font-weight: bold;
     border: 1px solid #86C7A5;
+    white-space: nowrap;
 }
 
 /* Active Navigation Button */
 div.stButton > button[kind="primary"] {
-    background-color: #A7F3D0;
-    color: #123B2A;
-    border: 2px solid #A7F3D0;
+    background-color: #A7F3D0 !important;
+    color: #123B2A !important;
+    border: 2px solid #A7F3D0 !important;
 }
 
 /* Inactive Navigation Button */
 div.stButton > button[kind="secondary"] {
-    background-color: #FFFFFF;
-    color: #123B2A;
-    border: 1px solid #86C7A5;
+    background-color: #FFFFFF !important;
+    color: #123B2A !important;
+    border: 1px solid #86C7A5 !important;
+}
+
+/* Button Text */
+div.stButton > button p,
+div.stButton > button span {
+    color: inherit !important;
 }
 
 /* Metric Cards */
 div[data-testid="stMetric"] {
-    background-color: white;
+    background-color: #FFFFFF;
     padding: 15px;
     border-radius: 10px;
     border: 1px solid #86C7A5;
 }
 
 div[data-testid="stMetric"] label,
-div[data-testid="stMetric"] [data-testid="stMetricValue"] {
-    color: #123B2A;
+div[data-testid="stMetric"] [data-testid="stMetricValue"],
+div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
+    color: #123B2A !important;
 }
 
 /* Form Containers */
@@ -102,14 +112,31 @@ div[data-testid="stForm"] {
     border-radius: 10px;
 }
 
-/* Input Labels Inside Forms */
-div[data-testid="stForm"] label {
+/* Form Text */
+div[data-testid="stForm"] label,
+div[data-testid="stForm"] p,
+div[data-testid="stForm"] span {
     color: #123B2A !important;
+}
+
+/* Input Fields */
+div[data-testid="stForm"] input,
+div[data-testid="stForm"] textarea {
+    color: #123B2A !important;
+    background-color: #FFFFFF !important;
+}
+
+/* Form Buttons */
+div[data-testid="stForm"] button {
+    background-color: #16804A !important;
+    color: #FFFFFF !important;
+    border: 1px solid #16804A !important;
+    border-radius: 8px;
 }
 
 /* Data Tables */
 div[data-testid="stDataFrame"] {
-    background-color: white;
+    background-color: #FFFFFF;
     border-radius: 10px;
 }
 
@@ -120,6 +147,7 @@ hr {
 
 </style>
 """, unsafe_allow_html=True)
+```
 
 
 # NAVIGATION OPTIONS
