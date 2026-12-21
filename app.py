@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -16,7 +15,7 @@ from database import (
 from prediction import train_model, predict_risk
 
 
-# Page Configuration
+# PAGE CONFIGURATION
 st.set_page_config(
     page_title="Production Management System",
     page_icon="🏭",
@@ -24,57 +23,129 @@ st.set_page_config(
 )
 
 
-# Create Database Tables
+# CREATE DATABASE TABLES
 create_table()
 
 
-# Retrieve Data
+# RETRIEVE DATA
 df = get_production()
 quality_df = get_quality_rejections()
 maintenance_df = get_maintenance()
 
 
-# Top Navigation Bar
+# TOP NAVIGATION BAR
 if "page" not in st.session_state:
     st.session_state.page = "Home"
 
+
+# CUSTOM CSS
 st.markdown("""
 <style>
+
+/* Main Page Background */
+.stApp {
+    background-color: #123B2A;
+    color: white;
+}
+
+/* Page Headings */
+h1, h2, h3 {
+    color: white !important;
+}
+
+/* General Text */
+.stApp p,
+.stApp label {
+    color: white;
+}
+
+/* Navigation Buttons */
 div.stButton > button {
     width: 100%;
-    border-radius: 8px;
     height: 45px;
+    border-radius: 8px;
     font-weight: bold;
+    border: 1px solid #86C7A5;
 }
+
+/* Active Navigation Button */
+div.stButton > button[kind="primary"] {
+    background-color: #A7F3D0;
+    color: #123B2A;
+    border: 2px solid #A7F3D0;
+}
+
+/* Inactive Navigation Button */
+div.stButton > button[kind="secondary"] {
+    background-color: #FFFFFF;
+    color: #123B2A;
+    border: 1px solid #86C7A5;
+}
+
+/* Metric Cards */
+div[data-testid="stMetric"] {
+    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid #86C7A5;
+}
+
+div[data-testid="stMetric"] label,
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+    color: #123B2A;
+}
+
+/* Form Containers */
+div[data-testid="stForm"] {
+    background-color: #FFFFFF;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Input Labels Inside Forms */
+div[data-testid="stForm"] label {
+    color: #123B2A !important;
+}
+
+/* Data Tables */
+div[data-testid="stDataFrame"] {
+    background-color: white;
+    border-radius: 10px;
+}
+
+/* Divider */
+hr {
+    border-color: #86C7A5;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-nav1, nav2, nav3, nav4, nav5 = st.columns(5)
 
-with nav1:
-    if st.button("🏠 Home"):
-        st.session_state.page = "Home"
-        st.rerun()
+# NAVIGATION OPTIONS
+pages = [
+    ("🏠 Home", "Home"),
+    ("🏭 Production", "Production"),
+    ("🔍 Quality", "Quality"),
+    ("🔧 Maintenance", "Maintenance"),
+    ("🤖 ML Prediction", "ML Prediction")
+]
 
-with nav2:
-    if st.button("🏭 Production"):
-        st.session_state.page = "Production"
-        st.rerun()
+nav_columns = st.columns(5)
 
-with nav3:
-    if st.button("🔍 Quality"):
-        st.session_state.page = "Quality"
-        st.rerun()
+for col, (label, page) in zip(nav_columns, pages):
 
-with nav4:
-    if st.button("🔧 Maintenance"):
-        st.session_state.page = "Maintenance"
-        st.rerun()
+    with col:
 
-with nav5:
-    if st.button("🤖 ML Prediction"):
-        st.session_state.page = "ML Prediction"
-        st.rerun()
+        if st.button(
+            label,
+            key=f"nav_{page}",
+            type="primary" if st.session_state.page == page else "secondary"
+        ):
+
+            st.session_state.page = page
+            st.rerun()
+
 
 st.divider()
 
@@ -83,7 +154,10 @@ st.divider()
 if st.session_state.page == "Home":
 
     st.title("🏭 Production Management System")
-    st.markdown("Welcome to the Production Management Dashboard.")
+
+    st.markdown(
+        "Welcome to the Production Management Dashboard."
+    )
 
     st.divider()
 
@@ -102,16 +176,34 @@ if st.session_state.page == "Home":
 
         col1, col2, col3, col4 = st.columns(4)
 
-        col1.metric("Total Production", f"{total_production:,}")
-        col2.metric("Total Rejections", f"{total_rejection:,}")
-        col3.metric("Accepted Pieces", f"{accepted:,}")
-        col4.metric("Rejection Rate", f"{rejection_percentage:.2f}%")
+        col1.metric(
+            "Total Production",
+            f"{total_production:,}"
+        )
+
+        col2.metric(
+            "Total Rejections",
+            f"{total_rejection:,}"
+        )
+
+        col3.metric(
+            "Accepted Pieces",
+            f"{accepted:,}"
+        )
+
+        col4.metric(
+            "Rejection Rate",
+            f"{rejection_percentage:.2f}%"
+        )
 
         st.divider()
 
         st.subheader("Daily Production Overview")
 
-        daily_data = df.groupby("date", as_index=False).agg(
+        daily_data = df.groupby(
+            "date",
+            as_index=False
+        ).agg(
             Production=("total_produced", "sum"),
             Rejections=("rejected", "sum")
         )
@@ -124,10 +216,16 @@ if st.session_state.page == "Home":
             title="Daily Production Trend"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
 
     else:
-        st.info("No production records available yet.")
+
+        st.info(
+            "No production records available yet."
+        )
 
     st.divider()
 
@@ -136,19 +234,34 @@ if st.session_state.page == "Home":
     col1, col2 = st.columns(2)
 
     with col1:
-        st.info("🏭 Production Tracking\n\nMonitor daily production.")
-        st.info("🔍 Quality Analysis\n\nAnalyse rejection reasons.")
+
+        st.info(
+            "🏭 Production Tracking\n\nMonitor daily production."
+        )
+
+        st.info(
+            "🔍 Quality Analysis\n\nAnalyse rejection reasons."
+        )
 
     with col2:
-        st.info("🔧 Maintenance Tracker\n\nMonitor machine servicing.")
-        st.info("🤖 ML Prediction\n\nPredict production rejection risk.")
+
+        st.info(
+            "🔧 Maintenance Tracker\n\nMonitor machine servicing."
+        )
+
+        st.info(
+            "🤖 ML Prediction\n\nPredict production rejection risk."
+        )
 
 
 # PRODUCTION PAGE
 elif st.session_state.page == "Production":
 
     st.title("🏭 Production Management")
-    st.markdown("Enter and monitor daily production details.")
+
+    st.markdown(
+        "Enter and monitor daily production details."
+    )
 
     st.divider()
 
@@ -159,7 +272,10 @@ elif st.session_state.page == "Production":
         col1, col2 = st.columns(2)
 
         with col1:
-            production_date = st.date_input("Production Date")
+
+            production_date = st.date_input(
+                "Production Date"
+            )
 
             machine = st.selectbox(
                 "Select Machine",
@@ -167,6 +283,7 @@ elif st.session_state.page == "Production":
             )
 
         with col2:
+
             total_produced = st.number_input(
                 "Total Pieces Produced",
                 min_value=0,
@@ -179,17 +296,26 @@ elif st.session_state.page == "Production":
                 step=1
             )
 
-        submit = st.form_submit_button("Save Production")
+        submit = st.form_submit_button(
+            "Save Production"
+        )
 
         if submit:
 
             if total_produced == 0:
-                st.error("Total production must be greater than zero.")
+
+                st.error(
+                    "Total production must be greater than zero."
+                )
 
             elif rejected > total_produced:
-                st.error("Rejected pieces cannot exceed total production.")
+
+                st.error(
+                    "Rejected pieces cannot exceed total production."
+                )
 
             else:
+
                 insert_production(
                     str(production_date),
                     machine,
@@ -197,7 +323,10 @@ elif st.session_state.page == "Production":
                     int(rejected)
                 )
 
-                st.success("Production details saved!")
+                st.success(
+                    "Production details saved!"
+                )
+
                 st.rerun()
 
     st.divider()
@@ -212,11 +341,25 @@ elif st.session_state.page == "Production":
 
         col1, col2, col3 = st.columns(3)
 
-        col1.metric("Total Production", f"{total_production:,}")
-        col2.metric("Total Rejections", f"{total_rejection:,}")
-        col3.metric("Accepted Pieces", f"{accepted:,}")
+        col1.metric(
+            "Total Production",
+            f"{total_production:,}"
+        )
 
-        daily_data = df.groupby("date", as_index=False).agg(
+        col2.metric(
+            "Total Rejections",
+            f"{total_rejection:,}"
+        )
+
+        col3.metric(
+            "Accepted Pieces",
+            f"{accepted:,}"
+        )
+
+        daily_data = df.groupby(
+            "date",
+            as_index=False
+        ).agg(
             Production=("total_produced", "sum"),
             Rejections=("rejected", "sum")
         )
@@ -229,9 +372,15 @@ elif st.session_state.page == "Production":
             title="Daily Production Trend"
         )
 
-        st.plotly_chart(fig1, use_container_width=True)
+        st.plotly_chart(
+            fig1,
+            use_container_width=True
+        )
 
-        machine_data = df.groupby("machine", as_index=False).agg(
+        machine_data = df.groupby(
+            "machine",
+            as_index=False
+        ).agg(
             Production=("total_produced", "sum"),
             Rejections=("rejected", "sum")
         )
@@ -244,7 +393,10 @@ elif st.session_state.page == "Production":
             title="Machine-wise Production"
         )
 
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(
+            fig2,
+            use_container_width=True
+        )
 
         st.subheader("Production Records")
 
@@ -255,14 +407,20 @@ elif st.session_state.page == "Production":
         )
 
     else:
-        st.info("No production records available yet.")
+
+        st.info(
+            "No production records available yet."
+        )
 
 
 # QUALITY PAGE
 elif st.session_state.page == "Quality":
 
     st.title("🔍 Quality Analyser")
-    st.markdown("Monitor and analyse production rejections.")
+
+    st.markdown(
+        "Monitor and analyse production rejections."
+    )
 
     st.divider()
 
@@ -273,6 +431,7 @@ elif st.session_state.page == "Quality":
         col1, col2 = st.columns(2)
 
         with col1:
+
             quality_date = st.date_input(
                 "Rejection Date",
                 key="quality_date"
@@ -285,9 +444,14 @@ elif st.session_state.page == "Quality":
             )
 
         with col2:
+
             rejection_reason = st.selectbox(
                 "Rejection Reason",
-                ["Wrong Size", "Surface Defect", "Weld Crack"]
+                [
+                    "Wrong Size",
+                    "Surface Defect",
+                    "Weld Crack"
+                ]
             )
 
             rejected_count = st.number_input(
@@ -296,7 +460,9 @@ elif st.session_state.page == "Quality":
                 step=1
             )
 
-        save_quality = st.form_submit_button("Save Quality Details")
+        save_quality = st.form_submit_button(
+            "Save Quality Details"
+        )
 
         if save_quality:
 
@@ -307,7 +473,10 @@ elif st.session_state.page == "Quality":
                 int(rejected_count)
             )
 
-            st.success("Quality details saved!")
+            st.success(
+                "Quality details saved!"
+            )
+
             st.rerun()
 
     st.divider()
@@ -317,7 +486,8 @@ elif st.session_state.page == "Quality":
         st.subheader("Rejection Analysis")
 
         reason_data = quality_df.groupby(
-            "reason", as_index=False
+            "reason",
+            as_index=False
         )["rejected_count"].sum()
 
         fig3 = px.bar(
@@ -331,7 +501,10 @@ elif st.session_state.page == "Quality":
             }
         )
 
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(
+            fig3,
+            use_container_width=True
+        )
 
         st.subheader("Quality Rejection Records")
 
@@ -342,14 +515,20 @@ elif st.session_state.page == "Quality":
         )
 
     else:
-        st.info("No quality rejection records available yet.")
+
+        st.info(
+            "No quality rejection records available yet."
+        )
 
 
 # MAINTENANCE PAGE
 elif st.session_state.page == "Maintenance":
 
     st.title("🔧 Machine Maintenance Tracker")
-    st.markdown("Monitor machine servicing and maintenance schedules.")
+
+    st.markdown(
+        "Monitor machine servicing and maintenance schedules."
+    )
 
     st.divider()
 
@@ -360,6 +539,7 @@ elif st.session_state.page == "Maintenance":
         col1, col2 = st.columns(2)
 
         with col1:
+
             maintenance_machine = st.selectbox(
                 "Select Machine",
                 ["CNC-1", "CNC-2", "CNC-3"],
@@ -372,6 +552,7 @@ elif st.session_state.page == "Maintenance":
             )
 
         with col2:
+
             next_service = st.date_input(
                 "Next Service Date",
                 key="next_service"
@@ -388,11 +569,13 @@ elif st.session_state.page == "Maintenance":
         if save_maintenance:
 
             if next_service < last_service:
+
                 st.error(
                     "Next service date cannot be before last service date."
                 )
 
             else:
+
                 insert_maintenance(
                     maintenance_machine,
                     str(last_service),
@@ -400,7 +583,10 @@ elif st.session_state.page == "Maintenance":
                     breakdown
                 )
 
-                st.success("Maintenance details saved!")
+                st.success(
+                    "Maintenance details saved!"
+                )
+
                 st.rerun()
 
     st.divider()
@@ -444,14 +630,20 @@ elif st.session_state.page == "Maintenance":
                 )
 
     else:
-        st.info("No maintenance records available yet.")
+
+        st.info(
+            "No maintenance records available yet."
+        )
 
 
 # MACHINE LEARNING PAGE
 elif st.session_state.page == "ML Prediction":
 
     st.title("🤖 Rejection Prediction")
-    st.markdown("Predict production rejection risk using a Decision Tree.")
+
+    st.markdown(
+        "Predict production rejection risk using a Decision Tree."
+    )
 
     st.divider()
 
@@ -470,6 +662,7 @@ elif st.session_state.page == "ML Prediction":
             col1, col2 = st.columns(2)
 
             with col1:
+
                 prediction_machine = st.selectbox(
                     "Select Machine",
                     ["CNC-1", "CNC-2", "CNC-3"],
@@ -477,6 +670,7 @@ elif st.session_state.page == "ML Prediction":
                 )
 
             with col2:
+
                 prediction_production = st.number_input(
                     "Expected Production",
                     min_value=1,
@@ -494,24 +688,33 @@ elif st.session_state.page == "ML Prediction":
                 )
 
                 if result == "High Risk":
-                    st.error("Prediction: High Risk")
+
+                    st.error(
+                        "Prediction: High Risk"
+                    )
 
                 else:
-                    st.success("Prediction: Low Risk")
+
+                    st.success(
+                        "Prediction: Low Risk"
+                    )
 
         else:
+
             st.info(
                 "Add production records containing both high and low rejection rates to train the model."
             )
 
     else:
+
         st.info(
             "Add production records before using rejection prediction."
         )
 
 
-# Footer
+# FOOTER
 st.divider()
+
 st.caption(
     "Production Management System | Production | Quality | Maintenance | ML"
 )
